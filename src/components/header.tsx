@@ -23,6 +23,8 @@ const getPageTitle = (pathname: string) => {
       return 'User Profile';
     case '/dashboard/admin':
       return 'Admin Gateway';
+    case '/dashboard/mcp-server':
+      return 'MCP Server';
     default:
       return 'NTT AI Centre';
   }

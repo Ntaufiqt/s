@@ -12,6 +12,7 @@ import {
   Shield,
   Recycle,
   Newspaper,
+  Server,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -44,6 +45,7 @@ const navItems = [
   { href: '/dashboard/analysis', icon: FileScan, label: 'Data Analysis' },
   { href: '/dashboard/simulator', icon: Beaker, label: 'Simulator' },
   { href: '/dashboard/insights', icon: BrainCircuit, label: 'AI Insights' },
+  { href: '/dashboard/mcp-server', icon: Server, label: 'MCP Server' },
 ];
 
 const adminNavItems = [
