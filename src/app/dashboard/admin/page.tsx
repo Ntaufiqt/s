@@ -47,28 +47,17 @@ const mockRunTripleLanguageSEO = async (data: any) => {
   };
 };
 
-const mockProcessEcocycleData = async (data: any, user: { email: string }) => {
-  console.log('Calling mockProcessEcocycleData with:', data, 'for user', user.email);
+const mockProcessWithAxiomAI = async (data: { payload: any }) => {
+  console.log('Calling mockProcessWithAxiomAI with:', data);
   await new Promise(resolve => setTimeout(resolve, 1500));
 
-  // RBAC Check
-  const authorizedEmails = ['nttaufiqt@gmail.com', 'nttn.daytang@gmail.com', 'tkahsin@gmail.com'];
-  if (!authorizedEmails.includes(user.email)) {
-    return { status: 'ERROR', reason: 'Permission Denied. User not in RBAC list.' };
-  }
-  
-  // Axiom.AI Halal Audit Simulation
-  if (data.uploadedText.toLowerCase().includes('riba')) {
-      return { status: 'FAILURE', reason: 'Data failed Halal audit.' };
+  // Simulate Axiom.AI validation logic
+  const text = data.payload.dataToValidate?.toLowerCase() || '';
+  if (text.includes('invalid')) {
+    return { status: 'success', axiomResponse: { isValid: false, message: 'Data contains invalid content.' } };
   }
 
-  // Gemini AI Core Analysis Simulation
-  return {
-    status: 'success',
-    message: 'Data has been securely processed and audited.',
-    acriScore: Math.floor(Math.random() * (98 - 85 + 1)) + 85, // Random score between 85-98
-    suggestedDraft: `Based on the analysis of your data about "${data.dataType}", we recommend focusing on community engagement to improve recycling rates.`,
-  };
+  return { status: 'success', axiomResponse: { isValid: true, message: "Axiom.AI check passed." } };
 };
 
 
@@ -85,26 +74,22 @@ const seoQuerySchema = z.object({
   ms: z.string().min(1, 'Malay query is required.'),
 });
 
-const processDataSchema = z.object({
-    uploadedText: z.string().min(1, 'Data is required.'),
-    dataType: z.string().min(1, 'Data type is required.'),
+const axiomProcessSchema = z.object({
+    dataToValidate: z.string().min(1, 'Data for validation is required.'),
 })
 
 type ExecuteTaskForm = z.infer<typeof executeTaskSchema>;
 type SeoQueryForm = z.infer<typeof seoQuerySchema>;
-type ProcessDataForm = z.infer<typeof processDataSchema>;
+type AxiomProcessForm = z.infer<typeof axiomProcessSchema>;
 
 export default function AdminGatewayPage() {
   const { toast } = useToast();
   const [taskLoading, setTaskLoading] = useState(false);
   const [seoLoading, setSeoLoading] = useState(false);
-  const [processLoading, setProcessLoading] = useState(false);
+  const [axiomLoading, setAxiomLoading] = useState(false);
   const [taskResult, setTaskResult] = useState<any>(null);
   const [seoResult, setSeoResult] = useState<any>(null);
-  const [processResult, setProcessResult] = useState<any>(null);
-
-  // Mock user for RBAC check. In a real app this would come from an auth provider.
-  const currentUser = { email: 'tkahsin@gmail.com' };
+  const [axiomResult, setAxiomResult] = useState<any>(null);
 
   const taskForm = useForm<ExecuteTaskForm>({
     resolver: zodResolver(executeTaskSchema),
@@ -116,9 +101,9 @@ export default function AdminGatewayPage() {
     defaultValues: { theme: 'Recycling Programs', en: 'Best recycling programs in Malaysia', zh: '马来西亚最佳回收计划', ms: 'Program kitar semula terbaik di Malaysia' },
   });
 
-  const processDataForm = useForm<ProcessDataForm>({
-    resolver: zodResolver(processDataSchema),
-    defaultValues: { uploadedText: 'Community feedback report regarding plastic waste collection points.', dataType: 'Community Feedback' },
+  const axiomForm = useForm<AxiomProcessForm>({
+    resolver: zodResolver(axiomProcessSchema),
+    defaultValues: { dataToValidate: 'Sensor data package #1455. Integrity hash: 8A7F...' },
   });
 
   const onTaskSubmit: SubmitHandler<ExecuteTaskForm> = async (data) => {
@@ -168,26 +153,26 @@ export default function AdminGatewayPage() {
     }
   };
 
-  const onProcessDataSubmit: SubmitHandler<ProcessDataForm> = async (data) => {
-    setProcessLoading(true);
-    setProcessResult(null);
+  const onAxiomSubmit: SubmitHandler<AxiomProcessForm> = async (data) => {
+    setAxiomLoading(true);
+    setAxiomResult(null);
     try {
-      const response = await mockProcessEcocycleData(data, currentUser);
-      setProcessResult(response);
+      const response = await mockProcessWithAxiomAI({ payload: data });
+      setAxiomResult(response);
       toast({
-        title: 'Data Processing Complete',
-        description: `Status: ${response.status}`,
+        title: 'Axiom.AI Process Complete',
+        description: `Status: ${response.axiomResponse.isValid ? 'Valid' : 'Invalid'}`,
       });
     } catch (error: any) {
       console.error(error);
-      setProcessResult({ status: 'ERROR', reason: error.message });
+      setAxiomResult({ status: 'ERROR', reason: error.message });
       toast({
         variant: 'destructive',
-        title: 'Error Processing Data',
+        title: 'Error Processing with Axiom.AI',
         description: 'An unexpected error occurred.',
       });
     } finally {
-      setProcessLoading(false);
+      setAxiomLoading(false);
     }
   };
 
@@ -256,10 +241,10 @@ export default function AdminGatewayPage() {
                   <FormItem><FormLabel>English Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={seoForm.control} name="zh" render={({ field }) => (
-                  <FormItem><FormLabel>Chinese Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Chinese Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormMessage>
                 )} />
                 <FormField control={seoForm.control} name="ms" render={({ field }) => (
-                  <FormItem><FormLabel>Malay Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Malay Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormMessage>
                 )} />
                 <Button type="submit" disabled={seoLoading} className="w-full">
                   {seoLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
@@ -279,34 +264,30 @@ export default function AdminGatewayPage() {
 
        <Separator />
 
-        {/* Process Ecocycle Data */}
+        {/* Process with Axiom.AI */}
         <Card className="border-border/50 bg-card/50 backdrop-blur-sm lg:col-span-2">
           <CardHeader>
-            <CardTitle>Process Ecocycle Data (Dual AI)</CardTitle>
+            <CardTitle>Process Data with Axiom.AI</CardTitle>
             <CardDescription>
-              Call the `processEcocycleData` function for Halal/SLNS audit and ACRI analysis.
-              User is mocked as: <strong>{currentUser.email}</strong>
+              Call the `processWithAxiomAI` function for data validation and security checks.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...processDataForm}>
-              <form onSubmit={processDataForm.handleSubmit(onProcessDataSubmit)} className="space-y-4">
-                <FormField control={processDataForm.control} name="dataType" render={({ field }) => (
-                  <FormItem><FormLabel>Data Type</FormLabel><FormControl><Input placeholder="e.g., Sensor Reading, User Feedback" {...field} /></FormControl><FormMessage /></FormItem>
+            <Form {...axiomForm}>
+              <form onSubmit={axiomForm.handleSubmit(onAxiomSubmit)} className="space-y-4">
+                <FormField control={axiomForm.control} name="dataToValidate" render={({ field }) => (
+                  <FormItem><FormLabel>Data for Validation</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
-                <FormField control={processDataForm.control} name="uploadedText" render={({ field }) => (
-                  <FormItem><FormLabel>Data for Analysis</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <Button type="submit" disabled={processLoading} className="w-full">
-                  {processLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                  Process and Analyze Data
+                <Button type="submit" disabled={axiomLoading} className="w-full">
+                  {axiomLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                  Validate with Axiom.AI
                 </Button>
               </form>
             </Form>
-            {processResult && (
+            {axiomResult && (
               <div className="mt-6 rounded-md bg-muted/50 p-4 text-sm">
                 <h4 className="font-semibold">Function Result:</h4>
-                <pre className="mt-2 whitespace-pre-wrap break-all">{JSON.stringify(processResult, null, 2)}</pre>
+                <pre className="mt-2 whitespace-pre-wrap break-all">{JSON.stringify(axiomResult, null, 2)}</pre>
               </div>
             )}
           </CardContent>

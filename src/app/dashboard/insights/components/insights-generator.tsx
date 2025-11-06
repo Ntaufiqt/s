@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { generateEcologicalInsights } from '@/ai/flows/generate-ecological-insights';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -26,35 +25,61 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, Loader2 } from 'lucide-react';
 
+// Mock function to simulate the getGeminiAICoaching Cloud Function call
+const mockGetGeminiAICoaching = async (data: { query: string }) => {
+  console.log('Calling mockGetGeminiAICoaching with:', data);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  return {
+    status: 'success',
+    result: {
+      insight: `Based on the Ecocycle data, here is the detailed coaching aligned with NTT Familiarity Global Harmony Initiative. (Query: ${data.query})`,
+      educationDetails: 'This section provides in-detail context and explanation, avoiding difficult terminology.'
+    }
+  };
+};
+
 const formSchema = z.object({
-  planetaryData: z.string().min(50, {
-    message: 'Please provide detailed planetary data (at least 50 characters).',
+  query: z.string().min(20, {
+    message: 'Please provide a detailed query for coaching (at least 20 characters).',
   }),
 });
 
+type CoachingResult = {
+  insight: string;
+  educationDetails: string;
+}
+
 export function InsightsGenerator() {
-  const [insight, setInsight] = useState<string | null>(null);
+  const [coachingResult, setCoachingResult] = useState<CoachingResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      planetaryData: '',
+      query: '',
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setInsight(null);
+    setCoachingResult(null);
     try {
-      const result = await generateEcologicalInsights(values);
-      setInsight(result.insights);
+      const response = await mockGetGeminiAICoaching(values);
+      if (response.status === 'success') {
+        setCoachingResult(response.result);
+      } else {
+         toast({
+          variant: 'destructive',
+          title: 'Error Generating Coaching',
+          description: 'The AI service returned an error.',
+        });
+      }
     } catch (error) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Error Generating Insights',
+        title: 'Error Generating Coaching',
         description: 'An unexpected error occurred. Please try again.',
       });
     } finally {
@@ -66,10 +91,9 @@ export function InsightsGenerator() {
     <div className="grid gap-6 md:grid-cols-2">
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-headline">Generate Insights</CardTitle>
+          <CardTitle className="font-headline">Get AI Coaching</CardTitle>
           <CardDescription>
-            Enter planetary data below. For example, include details about
-            atmosphere, temperature, biodiversity, and any observed anomalies.
+            Enter your query below to receive detailed insights and coaching from Gemini AI, aligned with the NTT Global Harmony Initiative.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -77,13 +101,13 @@ export function InsightsGenerator() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
-                name="planetaryData"
+                name="query"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Planetary Data</FormLabel>
+                    <FormLabel>Coaching Query</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., Kepler-186f: 78% Nitrogen, 21% Oxygen, average temp 5°C. Recent solar flare activity detected..."
+                        placeholder="e.g., 'Explain the impact of microplastics on the local marine ecosystem and suggest three community actions.'"
                         className="min-h-[200px]"
                         {...field}
                       />
@@ -98,7 +122,7 @@ export function InsightsGenerator() {
                 ) : (
                   <BrainCircuit className="mr-2 h-4 w-4" />
                 )}
-                Generate Insights
+                Get Gemini Coaching
               </Button>
             </form>
           </Form>
@@ -107,9 +131,9 @@ export function InsightsGenerator() {
 
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-headline">AXIOM.AI Response</CardTitle>
+          <CardTitle className="font-headline">Gemini AI Coaching Response</CardTitle>
           <CardDescription>
-            Insights and recommendations will appear here.
+            Insights and guidance will appear here.
           </CardDescription>
         </CardHeader>
         <CardContent className="min-h-[300px] text-sm">
@@ -118,14 +142,19 @@ export function InsightsGenerator() {
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           )}
-          {insight && (
-            <div className="space-y-4 text-foreground/90">
-              {insight.split('\n').map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
+          {coachingResult && (
+            <div className="space-y-6 text-foreground/90">
+              <div>
+                <h4 className='font-semibold mb-2'>Insight:</h4>
+                <p>{coachingResult.insight}</p>
+              </div>
+               <div>
+                <h4 className='font-semibold mb-2'>Educational Details:</h4>
+                <p>{coachingResult.educationDetails}</p>
+              </div>
             </div>
           )}
-          {!isLoading && !insight && (
+          {!isLoading && !coachingResult && (
             <div className="flex h-full items-center justify-center text-center text-muted-foreground">
               <p>Your generated insights will be displayed here.</p>
             </div>
