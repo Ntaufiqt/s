@@ -17,6 +17,8 @@ const getPageTitle = (pathname: string) => {
       return 'Celestial Data Analysis';
     case '/dashboard/profile':
       return 'User Profile';
+    case '/dashboard/admin':
+      return 'Admin Gateway';
     default:
       return 'Galaxy Ecocycle';
   }

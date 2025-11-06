@@ -9,6 +9,7 @@ import {
   User,
   LogOut,
   Settings,
+  Shield,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -39,6 +40,7 @@ const navItems = [
   { href: '/dashboard/insights', icon: BrainCircuit, label: 'AI Insights' },
   { href: '/dashboard/simulator', icon: Beaker, label: 'Simulator' },
   { href: '/dashboard/analysis', icon: FileScan, label: 'Data Analysis' },
+  { href: '/dashboard/admin', icon: Shield, label: 'Admin' },
 ];
 
 export function SidebarNav() {
