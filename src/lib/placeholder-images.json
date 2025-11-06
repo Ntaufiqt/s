@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "galaxy-map",
+      "description": "An interactive map of a spiral galaxy with colorful nebulae and bright star clusters.",
+      "imageUrl": "https://images.unsplash.com/photo-1553559609-9fc1e9a578ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxnYWxheHklMjBuZWJ1bGF8ZW58MHx8fHwxNzYyMzY0MzUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "galaxy nebula"
+    }
+  ]
 }
