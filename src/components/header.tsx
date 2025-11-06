@@ -10,7 +10,7 @@ const getPageTitle = (pathname: string) => {
     case '/dashboard/monitoring':
       return 'Planetary Monitoring';
     case '/dashboard/insights':
-      return 'AI Ecological Insights';
+      return 'AI Project Insights';
     case '/dashboard/simulator':
       return 'Intervention Simulator';
     case '/dashboard/analysis':

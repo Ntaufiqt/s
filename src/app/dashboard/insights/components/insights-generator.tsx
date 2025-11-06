@@ -24,62 +24,37 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, Loader2 } from 'lucide-react';
-
-// Mock function to simulate the getGeminiAICoaching Cloud Function call
-const mockGetGeminiAICoaching = async (data: { query: string }) => {
-  console.log('Calling mockGetGeminiAICoaching with:', data);
-  await new Promise(resolve => setTimeout(resolve, 1500));
-  return {
-    status: 'success',
-    result: {
-      insight: `Based on the Ecocycle data, here is the detailed coaching aligned with NTT Familiarity Global Harmony Initiative. (Query: ${data.query})`,
-      educationDetails: 'This section provides in-detail context and explanation, avoiding difficult terminology.'
-    }
-  };
-};
+import { analyzeProjectTask, type AnalyzeProjectTaskOutput } from '@/ai/flows/analyze-project-task';
 
 const formSchema = z.object({
-  query: z.string().min(20, {
-    message: 'Please provide a detailed query for coaching (at least 20 characters).',
+  taskDescription: z.string().min(20, {
+    message: 'Please provide a detailed task description (at least 20 characters).',
   }),
 });
 
-type CoachingResult = {
-  insight: string;
-  educationDetails: string;
-}
-
 export function InsightsGenerator() {
-  const [coachingResult, setCoachingResult] = useState<CoachingResult | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<AnalyzeProjectTaskOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      query: '',
+      taskDescription: 'Develop the initial user authentication flow, integrating Google Sign-in for the Sincere Honest Trustworthy Intermediary access.',
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setCoachingResult(null);
+    setAnalysisResult(null);
     try {
-      const response = await mockGetGeminiAICoaching(values);
-      if (response.status === 'success') {
-        setCoachingResult(response.result);
-      } else {
-         toast({
-          variant: 'destructive',
-          title: 'Error Generating Coaching',
-          description: 'The AI service returned an error.',
-        });
-      }
+      const result = await analyzeProjectTask(values);
+      setAnalysisResult(result);
     } catch (error) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Error Generating Coaching',
+        title: 'Error Analyzing Task',
         description: 'An unexpected error occurred. Please try again.',
       });
     } finally {
@@ -91,9 +66,9 @@ export function InsightsGenerator() {
     <div className="grid gap-6 md:grid-cols-2">
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-headline">Get AI Coaching</CardTitle>
+          <CardTitle className="font-headline">Analyze Project Task</CardTitle>
           <CardDescription>
-            Enter your query below to receive detailed insights and coaching from Gemini AI, aligned with the NTT Global Harmony Initiative.
+            Enter a task description to get an AI-driven analysis for complexity, required skills, and an action plan.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -101,14 +76,14 @@ export function InsightsGenerator() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
-                name="query"
+                name="taskDescription"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Coaching Query</FormLabel>
+                    <FormLabel>Task Description</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., 'Explain the impact of microplastics on the local marine ecosystem and suggest three community actions.'"
-                        className="min-h-[200px]"
+                        placeholder="e.g., 'Develop the user authentication flow...'"
+                        className="min-h-[150px]"
                         {...field}
                       />
                     </FormControl>
@@ -122,7 +97,7 @@ export function InsightsGenerator() {
                 ) : (
                   <BrainCircuit className="mr-2 h-4 w-4" />
                 )}
-                Get Gemini Coaching
+                Analyze Task
               </Button>
             </form>
           </Form>
@@ -131,9 +106,9 @@ export function InsightsGenerator() {
 
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-headline">Gemini AI Coaching Response</CardTitle>
+          <CardTitle className="font-headline">AIPMS Analysis</CardTitle>
           <CardDescription>
-            Insights and guidance will appear here.
+            Results from the AI Project Manager.
           </CardDescription>
         </CardHeader>
         <CardContent className="min-h-[300px] text-sm">
@@ -142,21 +117,29 @@ export function InsightsGenerator() {
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           )}
-          {coachingResult && (
-            <div className="space-y-6 text-foreground/90">
+          {analysisResult && (
+            <div className="space-y-4 text-foreground/90">
               <div>
-                <h4 className='font-semibold mb-2'>Insight:</h4>
-                <p>{coachingResult.insight}</p>
+                <h4 className='font-semibold mb-1'>Complexity</h4>
+                <p className="text-muted-foreground">{analysisResult.complexity}</p>
               </div>
                <div>
-                <h4 className='font-semibold mb-2'>Educational Details:</h4>
-                <p>{coachingResult.educationDetails}</p>
+                <h4 className='font-semibold mb-1'>Required Skill Sets</h4>
+                <p className="text-muted-foreground">{analysisResult.skillSets.join(', ')}</p>
+              </div>
+              <div>
+                <h4 className='font-semibold mb-1'>Action Plan</h4>
+                <ul className="list-disc pl-5 text-muted-foreground space-y-1">
+                  {analysisResult.actionPlan.map((step, index) => (
+                    <li key={index}>{step}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           )}
-          {!isLoading && !coachingResult && (
+          {!isLoading && !analysisResult && (
             <div className="flex h-full items-center justify-center text-center text-muted-foreground">
-              <p>Your generated insights will be displayed here.</p>
+              <p>Your task analysis will be displayed here.</p>
             </div>
           )}
         </CardContent>
