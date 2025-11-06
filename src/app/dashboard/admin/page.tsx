@@ -47,6 +47,30 @@ const mockRunTripleLanguageSEO = async (data: any) => {
   };
 };
 
+const mockProcessEcocycleData = async (data: any, user: { email: string }) => {
+  console.log('Calling mockProcessEcocycleData with:', data, 'for user', user.email);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  // RBAC Check
+  const authorizedEmails = ['nttaufiqt@gmail.com', 'nttn.daytang@gmail.com', 'tkahsin@gmail.com'];
+  if (!authorizedEmails.includes(user.email)) {
+    return { status: 'ERROR', reason: 'Permission Denied. User not in RBAC list.' };
+  }
+  
+  // Axiom.AI Halal Audit Simulation
+  if (data.uploadedText.toLowerCase().includes('riba')) {
+      return { status: 'FAILURE', reason: 'Data failed Halal audit.' };
+  }
+
+  // Gemini AI Core Analysis Simulation
+  return {
+    status: 'success',
+    message: 'Data has been securely processed and audited.',
+    acriScore: Math.floor(Math.random() * (98 - 85 + 1)) + 85, // Random score between 85-98
+    suggestedDraft: `Based on the analysis of your data about "${data.dataType}", we recommend focusing on community engagement to improve recycling rates.`,
+  };
+};
+
 
 const executeTaskSchema = z.object({
   partnerName: z.string().min(1, 'Partner name is required.'),
@@ -61,15 +85,26 @@ const seoQuerySchema = z.object({
   ms: z.string().min(1, 'Malay query is required.'),
 });
 
+const processDataSchema = z.object({
+    uploadedText: z.string().min(1, 'Data is required.'),
+    dataType: z.string().min(1, 'Data type is required.'),
+})
+
 type ExecuteTaskForm = z.infer<typeof executeTaskSchema>;
 type SeoQueryForm = z.infer<typeof seoQuerySchema>;
+type ProcessDataForm = z.infer<typeof processDataSchema>;
 
 export default function AdminGatewayPage() {
   const { toast } = useToast();
   const [taskLoading, setTaskLoading] = useState(false);
   const [seoLoading, setSeoLoading] = useState(false);
+  const [processLoading, setProcessLoading] = useState(false);
   const [taskResult, setTaskResult] = useState<any>(null);
   const [seoResult, setSeoResult] = useState<any>(null);
+  const [processResult, setProcessResult] = useState<any>(null);
+
+  // Mock user for RBAC check. In a real app this would come from an auth provider.
+  const currentUser = { email: 'tkahsin@gmail.com' };
 
   const taskForm = useForm<ExecuteTaskForm>({
     resolver: zodResolver(executeTaskSchema),
@@ -81,22 +116,24 @@ export default function AdminGatewayPage() {
     defaultValues: { theme: 'Recycling Programs', en: 'Best recycling programs in Malaysia', zh: '马来西亚最佳回收计划', ms: 'Program kitar semula terbaik di Malaysia' },
   });
 
+  const processDataForm = useForm<ProcessDataForm>({
+    resolver: zodResolver(processDataSchema),
+    defaultValues: { uploadedText: 'Community feedback report regarding plastic waste collection points.', dataType: 'Community Feedback' },
+  });
+
   const onTaskSubmit: SubmitHandler<ExecuteTaskForm> = async (data) => {
     setTaskLoading(true);
     setTaskResult(null);
     try {
-      // In a real app, you would call your Firebase Function here
-      // const functions = getFunctions(app);
-      // const executeEcocycleTask = httpsCallable(functions, 'executeEcocycleTask');
-      // const response = await executeEcocycleTask(data);
       const response = await mockExecuteEcocycleTask(data);
       setTaskResult(response);
       toast({
         title: 'Task Execution Complete',
         description: `Status: ${response.status}`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      setTaskResult({ status: 'ERROR', reason: error.message });
       toast({
         variant: 'destructive',
         title: 'Error Executing Task',
@@ -112,18 +149,15 @@ export default function AdminGatewayPage() {
     setSeoResult(null);
     const payload = { queryObject: data };
     try {
-      // In a real app, you would call your Firebase Function here
-      // const functions = getFunctions(app);
-      // const runTripleLanguageSEO = httpsCallable(functions, 'runTripleLanguageSEO');
-      // const response = await runTripleLanguageSEO(payload);
       const response = await mockRunTripleLanguageSEO(payload);
       setSeoResult(response);
       toast({
         title: 'SEO Query Sent',
         description: `Theme: ${response.theme}`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      setSeoResult({ status: 'ERROR', reason: error.message });
       toast({
         variant: 'destructive',
         title: 'Error Running SEO Query',
@@ -131,6 +165,29 @@ export default function AdminGatewayPage() {
       });
     } finally {
       setSeoLoading(false);
+    }
+  };
+
+  const onProcessDataSubmit: SubmitHandler<ProcessDataForm> = async (data) => {
+    setProcessLoading(true);
+    setProcessResult(null);
+    try {
+      const response = await mockProcessEcocycleData(data, currentUser);
+      setProcessResult(response);
+      toast({
+        title: 'Data Processing Complete',
+        description: `Status: ${response.status}`,
+      });
+    } catch (error: any) {
+      console.error(error);
+      setProcessResult({ status: 'ERROR', reason: error.message });
+      toast({
+        variant: 'destructive',
+        title: 'Error Processing Data',
+        description: 'An unexpected error occurred.',
+      });
+    } finally {
+      setProcessLoading(false);
     }
   };
 
@@ -145,7 +202,7 @@ export default function AdminGatewayPage() {
         </p>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-2">
         {/* Execute Ecocycle Task */}
         <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
           <CardHeader>
@@ -219,6 +276,41 @@ export default function AdminGatewayPage() {
           </CardContent>
         </Card>
       </div>
+
+       <Separator />
+
+        {/* Process Ecocycle Data */}
+        <Card className="border-border/50 bg-card/50 backdrop-blur-sm lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Process Ecocycle Data (Dual AI)</CardTitle>
+            <CardDescription>
+              Call the `processEcocycleData` function for Halal/SLNS audit and ACRI analysis.
+              User is mocked as: <strong>{currentUser.email}</strong>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...processDataForm}>
+              <form onSubmit={processDataForm.handleSubmit(onProcessDataSubmit)} className="space-y-4">
+                <FormField control={processDataForm.control} name="dataType" render={({ field }) => (
+                  <FormItem><FormLabel>Data Type</FormLabel><FormControl><Input placeholder="e.g., Sensor Reading, User Feedback" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={processDataForm.control} name="uploadedText" render={({ field }) => (
+                  <FormItem><FormLabel>Data for Analysis</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <Button type="submit" disabled={processLoading} className="w-full">
+                  {processLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                  Process and Analyze Data
+                </Button>
+              </form>
+            </Form>
+            {processResult && (
+              <div className="mt-6 rounded-md bg-muted/50 p-4 text-sm">
+                <h4 className="font-semibold">Function Result:</h4>
+                <pre className="mt-2 whitespace-pre-wrap break-all">{JSON.stringify(processResult, null, 2)}</pre>
+              </div>
+            )}
+          </CardContent>
+        </Card>
     </div>
   );
 }
