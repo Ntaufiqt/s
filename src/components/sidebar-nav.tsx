@@ -58,10 +58,10 @@ export function SidebarNav() {
       <SidebarHeader>
         <div className="flex items-center gap-2.5">
           <div className="h-8 w-8 flex items-center justify-center text-accent font-bold text-lg text-center rounded-lg bg-accent/20">
-            G
+            N
           </div>
           <h1 className="text-xl font-semibold text-foreground font-headline">
-            Galaxy Ecocycle
+            NTT AI Centre
           </h1>
         </div>
       </SidebarHeader>

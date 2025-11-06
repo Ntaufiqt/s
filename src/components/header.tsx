@@ -24,7 +24,7 @@ const getPageTitle = (pathname: string) => {
     case '/dashboard/admin':
       return 'Admin Gateway';
     default:
-      return 'Galaxy Ecocycle';
+      return 'NTT AI Centre';
   }
 };
 

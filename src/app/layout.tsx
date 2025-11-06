@@ -15,9 +15,9 @@ const fontHeadline = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'Galaxy Ecocycle',
+  title: 'NTT AI Centre',
   description:
-    'A sophisticated platform for managing and understanding the sustainability of celestial environments.',
+    'A platform for the NTT AI Researcher Centre Malaysia to advance the Brightness SMART Malaysia vision.',
 };
 
 export default function RootLayout({
