@@ -320,7 +320,7 @@ export default function AdminGatewayPage() {
                         <FormItem><FormLabel>Chinese Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={seoForm.control} name="ms" render={({ field }) => (
-                        <FormItem><FormLabel>Malay Query</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormMessage>
+                        <FormItem><FormLabel>Malay Query</FormLabel><FormControl><Input {...field} /></FormControl></FormMessage>
                       )} />
                       <Button type="submit" disabled={seoLoading} className="w-full">
                         {seoLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
