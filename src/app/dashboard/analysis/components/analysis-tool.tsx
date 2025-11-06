@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { analyzeDataForRecommendations } from '@/ai/flows/analyze-data-for-recommendations';
+import { analyzeDataForRecommendations, AnalyzeDataForRecommendationsOutput } from '@/ai/flows/analyze-data-for-recommendations';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { FileScan, Loader2 } from 'lucide-react';
+import { FileScan, Loader2, CheckCircle } from 'lucide-react';
 
 const formSchema = z.object({
   environmentData: z.string().min(100, {
@@ -33,14 +33,14 @@ const formSchema = z.object({
 });
 
 export function AnalysisTool() {
-  const [recommendations, setRecommendations] = useState<string | null>(null);
+  const [recommendations, setRecommendations] = useState<AnalyzeDataForRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      environmentData: '',
+      environmentData: 'Sample data: Atmospheric readings from Kepler-186f show elevated methane levels (CH4: 0.5%) and a stable oxygen concentration at 20.9%. Soil analysis indicates high nutrient density but low microbial diversity. Recent seismic activity registered at 2.1 on the Richter scale. Water purity is high, with trace elements of silicon and iron. Flora consists mainly of hardy, silicon-based lifeforms. Fauna is sparse, limited to microscopic organisms in water sources. No signs of industrial pollutants detected.',
     },
   });
 
@@ -49,7 +49,7 @@ export function AnalysisTool() {
     setRecommendations(null);
     try {
       const result = await analyzeDataForRecommendations(values);
-      setRecommendations(result.recommendations);
+      setRecommendations(result);
     } catch (error) {
       console.error(error);
       toast({
@@ -118,10 +118,15 @@ export function AnalysisTool() {
             </div>
           )}
           {recommendations && (
-            <div className="space-y-4 text-foreground/90">
-              {recommendations.split('\n').map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
+             <div className="space-y-6 text-foreground/90">
+                <div className="space-y-2">
+                    <h3 className="font-semibold flex items-center"><CheckCircle className="mr-2 h-5 w-5 text-accent"/> AXIOM.AI Recommendation</h3>
+                    <div className="rounded-md border border-border/50 bg-muted/30 p-4 text-sm">
+                    {recommendations.recommendations.split('\n').map((paragraph, i) => (
+                        <p key={i} className="mb-2 last:mb-0">{paragraph}</p>
+                    ))}
+                    </div>
+                </div>
             </div>
           )}
           {!isLoading && !recommendations && (

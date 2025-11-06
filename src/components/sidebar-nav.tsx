@@ -10,6 +10,8 @@ import {
   LogOut,
   Settings,
   Shield,
+  Recycle,
+  Newspaper,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -37,11 +39,16 @@ import { Button } from './ui/button';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/dashboard/monitoring', icon: BarChart3, label: 'Monitoring' },
-  { href: '/dashboard/insights', icon: BrainCircuit, label: 'AI Insights' },
-  { href: '/dashboard/simulator', icon: Beaker, label: 'Simulator' },
+  { href: '/dashboard/classifier', icon: Recycle, label: 'Classifier' },
+  { href: '/dashboard/reports', icon: Newspaper, label: 'Reports' },
   { href: '/dashboard/analysis', icon: FileScan, label: 'Data Analysis' },
-  { href: '/dashboard/admin', icon: Shield, label: 'Admin' },
+  { href: '/dashboard/simulator', icon: Beaker, label: 'Simulator' },
+  { href: '/dashboard/insights', icon: BrainCircuit, label: 'AI Insights' },
 ];
+
+const adminNavItems = [
+    { href: '/dashboard/admin', icon: Shield, label: 'Admin' },
+]
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -50,8 +57,8 @@ export function SidebarNav() {
     <>
       <SidebarHeader>
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 flex items-center justify-center text-accent font-bold text-xs text-center">
-            Alhamdulillah
+          <div className="h-8 w-8 flex items-center justify-center text-accent font-bold text-lg text-center rounded-lg bg-accent/20">
+            G
           </div>
           <h1 className="text-xl font-semibold text-foreground font-headline">
             Galaxy Ecocycle
@@ -65,6 +72,25 @@ export function SidebarNav() {
               <SidebarMenuButton
                 asChild
                 isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+         <SidebarMenu className='mt-auto'>
+            <div className="px-2 mb-2 text-xs font-medium text-muted-foreground group-data-[collapsible=icon]:hidden">
+                Admin
+            </div>
+          {adminNavItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith(item.href)}
                 tooltip={item.label}
               >
                 <Link href={item.href}>
