@@ -49,7 +49,7 @@ export function SidebarNav() {
       <SidebarHeader>
         <div className="flex items-center gap-2.5">
           <div className="h-8 w-8 flex items-center justify-center text-accent font-bold text-xs text-center">
-            THIS IS THE LOGO
+            Alhamdulillah
           </div>
           <h1 className="text-xl font-semibold text-foreground font-headline">
             Galaxy Ecocycle
@@ -60,15 +60,16 @@ export function SidebarNav() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
-                  tooltip={item.label}
-                >
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
                   <item.icon />
                   <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
